@@ -7,9 +7,10 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 
+from download_datasets import TEST_GEN, download
+
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR = ROOT / "test_generation/vendor"
-DATA = ROOT / "TestGenEval-Lite/data"
 LIMITS = ["--network=none", "--cpus=2", "--memory=8g"]
 
 sys.path.insert(0, str(VENDOR))
@@ -19,7 +20,7 @@ from swebench_docker.swebench_utils import get_eval_reports_for_dir, get_test_di
 
 def load_tasks(split, ids):
     """按数据集 id 选题，同一 issue 可以对应多个测试文件。"""
-    rows = pq.read_table(DATA / f"{split}.parquet").to_pylist()
+    rows = pq.read_table(download(TEST_GEN, split)).to_pylist()
     by_id = {row["id"]: row for row in rows}
     return [by_id[key] for key in ids] if ids else rows
 

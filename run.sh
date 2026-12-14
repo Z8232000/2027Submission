@@ -14,6 +14,7 @@ result="$project/runs/$run_id"
 export PYTHONPATH="$project:$project/mini-swe-agent/src"
 export MSWEA_GLOBAL_CONFIG_DIR="$project"
 export LITELLM_MODEL_REGISTRY_PATH="$project/mini-swe-agent/model_registry.json"
+python -c 'from download_datasets import SWE_BENCH, download; import sys; download(SWE_BENCH, sys.argv[1])' "$split"
 ids=$(IFS='|'; printf '%s' "${tasks[*]}")
 mkdir -p "$result"
 cd "$result"
