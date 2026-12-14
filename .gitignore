@@ -1,0 +1,13 @@
+.env
+__pycache__/
+.pytest_cache/
+runs/
+SWE-bench_Lite/
+repair/call_graph.png
+TestGenEval-Lite/
+test_generation/vendor/codeact/
+
+# Local benchmark directories at the repository root
+/benmark/
+/benchmark/
+/benchmarks/
