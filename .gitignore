@@ -11,3 +11,4 @@ test_generation/vendor/codeact/
 /benmark/
 /benchmark/
 /benchmarks/
+*.egg-info/

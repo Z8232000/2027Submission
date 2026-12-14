@@ -4,15 +4,15 @@
 
 ## 快速开始
 
-安装 Docker 和 Graphviz，在仓库根目录运行以下命令。
+准备好 Conda、Docker、Graphviz 和 unzip，在仓库根目录运行一次安装脚本。
 
 ```bash
-conda create -n dynamicplugin python=3.11 -y
-conda activate dynamicplugin
-python -m pip install ./mini-swe-agent swebench==4.1.0 coverup==0.6.3
+bash setup.sh
 ```
 
-在仓库根目录的 `.env` 中设置 `OPENAI_API_KEY`，使用自定义接口时设置 `OPENAI_API_BASE`。在对应任务脚本顶部选择模型。使用 OpenHands 时，先运行 `bash test_generation/setup_openhands.sh`。
+脚本创建独立的 `plugin` 环境，安装本仓库的 mini-SWE-agent、SWE-bench、CoverUp 和 OpenHands CodeActAgent，并检查图片接口。
+
+运行实验前执行 `conda activate plugin`。在根目录的 `.env` 中填写 `OPENAI_API_KEY`，使用自定义接口时填写 `OPENAI_API_BASE`。在对应任务脚本顶部选择模型。
 
 ## 数据集
 
@@ -50,6 +50,6 @@ python -m test_generation.run
 ## 本地测试
 
 ```bash
-export PYTHONPATH=.:mini-swe-agent/src
+export MSWEA_GLOBAL_CONFIG_DIR=.
 for file in tests/test_*.py; do python -m tests.$(basename "$file" .py) || break; done
 ```
