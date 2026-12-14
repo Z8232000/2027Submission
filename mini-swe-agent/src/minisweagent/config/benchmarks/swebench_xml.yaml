@@ -37,7 +37,7 @@ agent:
 
     ## Important Boundaries
 
-    - MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)
+    - MODIFY: Regular source code files in the current repository
     - DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)
 
     ## Recommended Workflow
@@ -81,7 +81,7 @@ agent:
     - If you include zero or multiple tags, or no command at all, YOUR RESPONSE WILL FAIL
     - Do NOT try to run multiple independent commands in separate blocks in one response
     - Directory or environment variable changes are not persistent. Every action is executed in a new subshell.
-    - However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files
+    - However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd subdirectory && ...` or write/load environment variables from files
 
     Example of a CORRECT response:
 
@@ -159,7 +159,7 @@ agent:
   cost_limit: 3.
 
 environment:
-  cwd: "/testbed"
+  cwd: testbed
   timeout: 60
   interpreter: ["bash", "-c"]
   env:

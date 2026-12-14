@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Simple trajectory inspector for browsing agent conversation trajectories.
 

@@ -25,7 +25,7 @@ def test_generation():
     suite = 'from marshmallow import fields\n\ndef test_dict():\n    assert fields.Dict(values=fields.Integer()).deserialize({"x": "4"}) == {"x": 4}\n'
     with TemporaryDirectory() as tmp:
         out = Path(tmp)
-        env = GraphDockerEnvironment(image=image(row), cwd="/tmp", interpreter=["bash", "-c"],
+        env = GraphDockerEnvironment(image=image(row), interpreter=["bash", "-c"],
                                      run_args=["--rm", "--entrypoint=", *LIMITS], graph_output_dir=out)
         try:
             prepare(env, row)

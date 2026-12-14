@@ -17,7 +17,7 @@
 # The image will be dynamically set per-instance to match SWE-bench docker images
 environment:
   environment_class: swerex_modal
-  cwd: "/testbed"
+  cwd: testbed
   timeout: 60
   interpreter: ["bash", "-c"]
   env:

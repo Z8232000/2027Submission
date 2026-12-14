@@ -18,10 +18,9 @@ USE_GRAPHS = True
 MODEL = "openai/gpt-6.2-sol"
 MAX_SEGMENTS = 3  # CoverUp 冒烟设置，全文件实验改为 None
 MAX_ATTEMPTS = 3
-CONFIG = ROOT if (ROOT / ".env").exists() else Path("/data/zcx/DynamicPlugin/mini-swe-agent")
 
 sys.path[:0] = [str(ROOT), str(ROOT / "mini-swe-agent/src")]
-os.environ["MSWEA_GLOBAL_CONFIG_DIR"] = str(CONFIG)
+os.environ["MSWEA_GLOBAL_CONFIG_DIR"] = str(ROOT)
 os.environ["LITELLM_MODEL_REGISTRY_PATH"] = str(ROOT / "mini-swe-agent/model_registry.json")
 
 from minisweagent.agents.default import DefaultAgent
@@ -41,28 +40,28 @@ def prepare(env, row):
 set -eo pipefail
 repo="${REPO_DIR:-${TESTBED:?}}"
 test -d "$repo/.git"
-mkdir /tmp/snapshot
-git -C "$repo" archive "$1" | tar -xf - -C /tmp/snapshot
-cd /tmp/snapshot
+work=$(mktemp -d)
+mkdir "$work/snapshot"
+git -C "$repo" archive "$1" | tar -xf - -C "$work/snapshot"
+cd "$work/snapshot"
 rm -f -- "$2"
 cat > "$3"
 git init -q
 git add -A
-mv "$repo" /tmp/old-checkout
-mv /tmp/snapshot "$repo"
-rm -rf /tmp/old-checkout
-ln -s "$repo" /tmp/testbed
+mv "$repo" "$work/old-checkout"
+mv "$work/snapshot" "$repo"
+rm -rf "$work/old-checkout"
 if [ "${IMAGE_TYPE:-conda}" = conda ]; then
-    echo 'source activate "$TESTBED_NAME"' > /tmp/activate
+    echo 'source activate "$TESTBED_NAME"' > "$work/activate"
 else
-    touch /tmp/activate
+    touch "$work/activate"
 fi
+printf '%s\n' "$repo" "$work/activate"
 """
-    subprocess.run(["docker", "exec", "-i", env.container_id, "bash", "-c", setup,
-                    "bash", row["base_commit"], row["test_file"], row["code_file"]],
-                   input=row["code_src"], text=True, check=True, timeout=120)
-    env.config.cwd = "/tmp/testbed"
-    env.config.env["BASH_ENV"] = "/tmp/activate"
+    result = subprocess.run(["docker", "exec", "-i", env.container_id, "bash", "-c", setup,
+                             "bash", row["base_commit"], row["test_file"], row["code_file"]],
+                             input=row["code_src"], text=True, check=True, timeout=120, stdout=subprocess.PIPE)
+    env.config.cwd, env.config.env["BASH_ENV"] = result.stdout.splitlines()
 
 
 class TestAgent(DefaultAgent):
@@ -86,7 +85,7 @@ def mini(env, row, out):
               "echo COMPLETE_TASK_AND_SUBMIT_FINAL_OUTPUT")
     if USE_GRAPHS:
         prompt += ("\nUse repo_graph as needed. Save dynamic traces in the current repository root "
-                   "as .repo_graph_trace.json. The working directory is /tmp/testbed.")
+                   "as .repo_graph_trace.json. Run commands from the repository root.")
     agent = TestAgent(model(model_name=MODEL, model_kwargs={"timeout": 90}), env,
                       system_template=prompt, instance_template="{{ task }}",
                       step_limit=30, cost_limit=1, wall_time_limit_seconds=600,
@@ -113,7 +112,7 @@ def run(row):
                     max_segments=MAX_SEGMENTS, max_attempts=MAX_ATTEMPTS)
     (out / "settings.json").write_text(json.dumps(settings, indent=2))
     start = time.monotonic()
-    options = dict(image=image(row), cwd="/tmp", interpreter=["bash", "-c"],
+    options = dict(image=image(row), interpreter=["bash", "-c"],
                    run_args=["--rm", "--entrypoint=", *LIMITS], pull_timeout=600)
     if USE_GRAPHS:
         env = GraphDockerEnvironment(**options, graph_output_dir=out / "graphs", max_snapshot_bytes=16777216)

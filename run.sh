@@ -1,4 +1,3 @@
-#!/usr/bin/env bash
 set -euo pipefail
 
 # 实验设置
@@ -7,20 +6,13 @@ split=dev
 tasks=(sqlfluff__sqlfluff-1625)
 model=openai/gpt-6.2-sol
 workers=1
-python_env=/data/zcx/anaconda3/envs/dynamicplugin
-config_dir=/data/zcx/DynamicPlugin/mini-swe-agent
 export GRAPH_PILOT_MODE=hint
 
-# 优先使用本仓库的框架和配置
 cd "$(dirname "$0")"
 project=$PWD
 result="$project/runs/$run_id"
-export PATH="$python_env/bin:$PATH"
 export PYTHONPATH="$project:$project/mini-swe-agent/src"
-export MSWEA_GLOBAL_CONFIG_DIR="$config_dir"
-if [[ -f "$project/.env" ]]; then
-    export MSWEA_GLOBAL_CONFIG_DIR="$project"
-fi
+export MSWEA_GLOBAL_CONFIG_DIR="$project"
 export LITELLM_MODEL_REGISTRY_PATH="$project/mini-swe-agent/model_registry.json"
 ids=$(IFS='|'; printf '%s' "${tasks[*]}")
 mkdir -p "$result"

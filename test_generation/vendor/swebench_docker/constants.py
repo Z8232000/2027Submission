@@ -2,7 +2,13 @@
 # Adapted from: https://github.com/aorwall/SWE-bench-docker/blob/main/swebench_docker/context_manager.py
 
 from enum import Enum
+from pathlib import PurePosixPath
 from typing import Any, Collection, Dict, List, Sequence, Union
+
+# Paths relative to the Linux image root, resolved for Docker bind mounts.
+IMAGE_ROOT = PurePosixPath("/")
+EVAL_HOME = IMAGE_ROOT / "home" / "swe-bench"
+TASK_FILE = EVAL_HOME / "task_instance.json"
 
 PYTHON_ENVIRONMENT_VERSIONS: Dict[str, str] = {
     "3.5": "3.5.10",

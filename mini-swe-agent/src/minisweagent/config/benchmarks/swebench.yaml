@@ -24,7 +24,7 @@ agent:
 
     ## Important Boundaries
 
-    - MODIFY: Regular source code files in /testbed (this is the working directory for all your subsequent commands)
+    - MODIFY: Regular source code files in the current repository
     - DO NOT MODIFY: Tests, configuration files (pyproject.toml, setup.cfg, etc.)
 
     ## Recommended Workflow
@@ -54,7 +54,7 @@ agent:
     - Your response SHOULD include reasoning text explaining what you're doing
     - Your response MUST include AT LEAST ONE {{ "tool call (bash or repo_graph)" if repo_graph_enabled | default(false) else "bash tool call" }}. You can make MULTIPLE tool calls in a single response when the commands are independent (e.g., searching multiple files, reading different parts of the codebase).
     - Directory or environment variable changes are not persistent. Every action is executed in a new subshell.
-    - However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files
+    - However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd subdirectory && ...` or write/load environment variables from files
 
     Example of a CORRECT response:
     <example_response>
@@ -113,7 +113,7 @@ agent:
   cost_limit: 3.
 
 environment:
-  cwd: "/testbed"
+  cwd: testbed
   timeout: 60
   interpreter: ["bash", "-c"]
   env:
@@ -124,7 +124,7 @@ environment:
     TQDM_DISABLE: "1"
     # bash -c is non-login so it won't source ~/.bashrc; point BASH_ENV at it so the
     # image's `conda activate testbed` runs (else commands use the base env, no testbed).
-    BASH_ENV: /root/.bashrc
+    BASH_ENV: "$HOME/.bashrc"
   environment_class: docker
 
 model:

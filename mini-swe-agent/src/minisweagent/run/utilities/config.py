@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 
 """Utility to manage the global config file.
 

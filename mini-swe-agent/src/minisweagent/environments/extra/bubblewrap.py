@@ -37,31 +37,14 @@ class BubblewrapEnvironmentConfig(BaseModel):
     """Path to the bubblewrap executable."""
     wrapper_args: list[str] = [
         "--unshare-user-try",
-        "--ro-bind",
-        "/usr",
-        "/usr",
-        "--ro-bind",
-        "/bin",
-        "/bin",
-        "--ro-bind",
-        "/lib",
-        "/lib",
-        "--ro-bind",
-        "/lib64",
-        "/lib64",
-        "--ro-bind",
-        "/etc",
-        "/etc",
-        "--tmpfs",
-        "/tmp",
-        "--proc",
-        "/proc",
-        "--dev",
-        "/dev",
+        *(arg for name in ("usr", "bin", "lib", "lib64", "etc")
+          for arg in ("--ro-bind", os.path.join(os.sep, name), os.path.join(os.sep, name))),
+        "--tmpfs", os.path.join(os.sep, "tmp"),
+        "--proc", os.path.join(os.sep, "proc"),
+        "--dev", os.path.join(os.sep, "dev"),
         "--new-session",
-        "--setenv",
-        "PATH",
-        "/usr/local/bin:/usr/sbin:/usr/bin:/bin",
+        "--setenv", "PATH",
+        os.pathsep.join(os.path.join(os.sep, name) for name in ("usr/local/bin", "usr/sbin", "usr/bin", "bin")),
     ]
     """Arguments to pass to the bubblewrap executable."""
 

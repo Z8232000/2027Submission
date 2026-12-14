@@ -51,9 +51,9 @@ if len(sys.argv) > 2:
 cov.stop()
 if status:
     sys.exit(int(status))
-cov.json_report(morfs=[sys.argv[1]], outfile="/tmp/target.json")
+cov.json_report(morfs=[sys.argv[1]], outfile=".git/target.json")
 """
-        cmd = ["docker", "exec", "-i", "-w", env.config.cwd, "-e", "BASH_ENV=/tmp/activate",
+        cmd = ["docker", "exec", "-i", "-w", env.config.cwd, "-e", f"BASH_ENV={env.config.env['BASH_ENV']}",
                env.container_id, "bash", "-ec"]
         run = "python -c " + shlex.quote(script) + " " + shlex.quote(source)
         if test is not None:
@@ -61,7 +61,7 @@ cov.json_report(morfs=[sys.argv[1]], outfile="/tmp/target.json")
         result = subprocess.run([*cmd, run], input=(test or "").encode(), stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=90)
         result.check_returncode()
-        data = json.loads(subprocess.check_output(["docker", "exec", env.container_id, "cat", "/tmp/target.json"]))
+        data = json.loads(subprocess.check_output(["docker", "exec", "-w", env.config.cwd, env.container_id, "cat", ".git/target.json"]))
         return {"files": {str(local): next(iter(data["files"].values()))}}
 
     async def check_candidate(test, **kwargs):
@@ -96,8 +96,8 @@ cov.json_report(morfs=[sys.argv[1]], outfile="/tmp/target.json")
             messages = super().missing_coverage_prompt(segment, missing_lines, missing_branches)
             if not graphs:
                 return messages
-            trace = """import json, pytest, sys
-sys.path.insert(0, "/opt")
+            trace = """import json, os, pytest, sys
+sys.path.insert(0, os.environ["ANALYZER_DIR"])
 from dynamic_analyzer import DynamicAnalyzer
 with DynamicAnalyzer(".") as analyzer:
     status = pytest.main(["-qq", sys.argv[1]])

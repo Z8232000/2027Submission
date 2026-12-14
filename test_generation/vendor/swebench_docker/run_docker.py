@@ -11,7 +11,7 @@ import tempfile
 import time
 
 import dotenv
-from swebench_docker.constants import MAP_VERSION_TO_INSTALL
+from swebench_docker.constants import EVAL_HOME, IMAGE_ROOT, MAP_VERSION_TO_INSTALL, TASK_FILE
 
 logger = logging.getLogger(__name__)
 dotenv.load_dotenv()
@@ -40,9 +40,9 @@ async def run_docker_evaluation(
 
     # TODO: Change this when deciding
     if "packages" in specifications and specifications["packages"] == "environment.yml":
-        container_log_dir = "/home/swe-bench/logs"
+        container_log_dir = str(EVAL_HOME / "logs")
     else:
-        container_log_dir = "/opt/logs"
+        container_log_dir = str(IMAGE_ROOT / "opt" / "logs")
 
     if specifications.get("instance_image", False):
         docker_image = f"{namespace}/{image_prefix}-{repo_name}-instance:{task_instance['instance_id']}"
@@ -71,15 +71,15 @@ async def run_docker_evaluation(
             # for some reason, swebench_docker has different locations for the different containers :(
             # so we need to map all of them to make it work
             "-v",
-            f"{swebench_docker_fork_dir}/swebench_docker:/opt/swebench_docker:ro",
+            f"{swebench_docker_fork_dir}/swebench_docker:{IMAGE_ROOT / 'opt'}/swebench_docker:ro",
             "-v",
-            f"{swebench_docker_fork_dir}/swebench_docker:/home/swe-bench/swebench_docker:ro",
+            f"{swebench_docker_fork_dir}/swebench_docker:{EVAL_HOME}/swebench_docker:ro",
             "-v",
-            f"{swebench_docker_fork_dir}/swebench_docker:/home/swe-bench/swebench:ro",
+            f"{swebench_docker_fork_dir}/swebench_docker:{EVAL_HOME}/swebench:ro",
             # =======
             # Map file instead pass the instance as env var to avoid "Argument list too long" error
             "-v",
-            f"{tmpfile_path}:/home/swe-bench/task_instance.json:ro",
+            f"{tmpfile_path}:{TASK_FILE}:ro",
             "-e",
             f"LOG_DIR={container_log_dir}",
             "-e",

@@ -11,6 +11,7 @@ import sys
 from typing import Optional, Tuple
 
 from swebench_docker.constants import (
+    TASK_FILE,
     KEY_BASELINES,
     KEY_MODEL,
     KEY_PREDICTIONS,
@@ -404,9 +405,8 @@ def main(
 
 
 if __name__ == "__main__":
-    TASK_INSTANCE_JSON = "/home/swe-bench/task_instance.json"
-    if os.path.exists(TASK_INSTANCE_JSON):
-        with open(TASK_INSTANCE_JSON, "r") as f:
+    if TASK_FILE.exists():
+        with TASK_FILE.open() as f:
             task_instance = json.load(f)
     else:
         instance_encoded = os.getenv("INSTANCE")

@@ -37,7 +37,7 @@ agent:
     1. Every response must contain exactly one action
     2. The action must be enclosed in triple backticks
     3. Directory or environment variable changes are not persistent. Every action is executed in a new subshell.
-       However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd /path/to/working/dir && ...` or write/load environment variables from files
+       However, you can prefix any action with `MY_ENV_VAR=MY_VALUE cd subdirectory && ...` or write/load environment variables from files
 
     <system_information>
     {{system}} {{release}} {{version}} {{machine}}

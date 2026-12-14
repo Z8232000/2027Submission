@@ -5,7 +5,7 @@ import copy
 import subprocess
 import time
 import traceback
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import typer
 from rich.live import Live
@@ -43,14 +43,14 @@ class ProgramBenchAgent(ProgressTrackingAgent):
         return data
 
 
-def copy_submission(env, dest: Path, *, src: str = "/workspace") -> None:
+def copy_submission(env, dest: Path, *, src: str = ".") -> None:
     """Tar+gzip the workspace from the container to a local file."""
     container_id = getattr(env, "container_id", None)
     executable = getattr(getattr(env, "config", None), "executable", None)
     if not container_id or not executable:
         raise RuntimeError("copy_submission requires a Docker environment with container_id")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    container_tar = "/tmp/_submission.tar.gz"
+    container_tar = PurePosixPath("/") / "tmp" / "_submission.tar.gz"
     env.execute({"command": f"tar -czf {container_tar} -C {src} ."})
     subprocess.run(
         [executable, "cp", f"{container_id}:{container_tar}", str(dest)],

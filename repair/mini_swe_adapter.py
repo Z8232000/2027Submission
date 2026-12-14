@@ -3,7 +3,7 @@
 import json
 import shlex
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 
 from minisweagent.environments.docker import DockerEnvironment
@@ -14,7 +14,7 @@ from .graph_retriever import DYNAMIC_VIEWS, VIEWS
 from .plugin_interface import GraphPlugin, GraphQuery
 
 
-# 设置：动态轨迹路径相对 /testbed，分析器以只读文件挂载。
+# 设置：动态轨迹路径相对任务仓库根目录，分析器以只读文件挂载。
 TRACE_FILE = ".repo_graph_trace.json"
 MAX_SNAPSHOT_BYTES = 8 * 1024 * 1024
 MAX_GRAPH_NODES = 40
@@ -29,7 +29,7 @@ GRAPH_TOOL = {
             "For other views, select a module/file, class, function, or runtime event ID "
             "as appropriate for the view. For dynamic_calls, object_state, and execution_coverage, "
             "first run the relevant workload with DynamicAnalyzer from "
-            f"/opt/dynamic_analyzer.py and save analyzer.as_dict() to {TRACE_FILE} in the repository root."
+            f"dynamic_analyzer.py in $ANALYZER_DIR and save analyzer.as_dict() to {TRACE_FILE} in the repository root."
         ),
         "parameters": {
             "type": "object",
@@ -136,7 +136,10 @@ class GraphDockerEnvironment(DockerEnvironment):
         self.max_snapshot_bytes = max_snapshot_bytes
         analyzer = Path(__file__).with_name("dynamic_analyzer.py").resolve()
         run_args = kwargs.pop("run_args", ["--rm"])
-        mount = f"type=bind,src={analyzer},dst=/opt/dynamic_analyzer.py,readonly"
+        # Docker 挂载时将容器内的相对目录转换为完整路径。
+        directory = PurePosixPath("/") / "opt"
+        mount = f"type=bind,src={analyzer},dst={directory / analyzer.name},readonly"
+        run_args = [*run_args, "-e", f"ANALYZER_DIR={directory}"]
         super().__init__(run_args=[*run_args, "--mount", mount], **kwargs)
 
     def execute(self, action: dict, cwd: str = "", *, timeout: int | None = None) -> dict:

@@ -43,7 +43,7 @@ def test_plugin_interface() -> None:
     assert actions[1]["command"] == "pwd"
     messages = model.format_observation_messages({"extra": {"actions": actions}}, [
         {"output": "Attached PNG.", "returncode": 0, "exception_info": "", "image_message": result.image_message()},
-        {"output": "/testbed", "returncode": 0, "exception_info": ""},
+        {"output": ".", "returncode": 0, "exception_info": ""},
     ])
     assert [message["role"] for message in messages] == ["tool", "tool", "user"]
     assert messages[2] == config["messages"][1]

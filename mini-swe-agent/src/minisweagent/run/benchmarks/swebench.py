@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 
 """Run mini-SWE-agent on SWE-bench instances in batch mode."""
 # Read this first: https://mini-swe-agent.com/latest/usage/swebench/  (usage docs)

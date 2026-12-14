@@ -13,7 +13,7 @@ DATA = ROOT / "TestGenEval-Lite/data"
 LIMITS = ["--network=none", "--cpus=2", "--memory=8g"]
 
 sys.path.insert(0, str(VENDOR))
-from swebench_docker.constants import MAP_REPO_TO_TEST_FRAMEWORK, MAP_VERSION_TO_INSTALL
+from swebench_docker.constants import EVAL_HOME, IMAGE_ROOT, MAP_REPO_TO_TEST_FRAMEWORK, MAP_VERSION_TO_INSTALL, TASK_FILE
 from swebench_docker.swebench_utils import get_eval_reports_for_dir, get_test_directives
 
 
@@ -43,19 +43,20 @@ def evaluate(row, suite, out, model):
     task_path = out / "task.json"
     task_path.write_text(json.dumps(task))
     task_path.chmod(0o644)
+    results = IMAGE_ROOT / "tmp" / "results"
     cmd = ["docker", "create", *LIMITS, "-e", "SETTING=full", "-e", "TIMEOUT=600",
-           "-e", "LOG_DIR=/tmp/results", "-e", "SKIP_MUTATION=False",
-           "-v", f"{task_path}:/home/swe-bench/task_instance.json:ro",
-           "-v", f"{VENDOR}/swebench_docker:/home/swe-bench/swebench_docker:ro",
+           "-e", f"LOG_DIR={results}", "-e", "SKIP_MUTATION=False",
+           "-v", f"{task_path}:{TASK_FILE}:ro",
+           "-v", f"{VENDOR}/swebench_docker:{EVAL_HOME}/swebench_docker:ro",
            "--entrypoint", "bash", image(row), "-c",
-           "mkdir /tmp/results && python -m swebench_docker.evaluate_instance"]
+           'mkdir "$LOG_DIR" && python -m swebench_docker.evaluate_instance']
     cid = subprocess.check_output(cmd, text=True).strip()
     logs = out / "evaluation"
     try:
         with (out / "evaluation.log").open("w") as log:
             subprocess.run(["docker", "start", "-a", cid], stdout=log, stderr=subprocess.STDOUT,
                            timeout=5400, check=True)
-        subprocess.run(["docker", "cp", cid + ":/tmp/results", str(logs)], check=True)
+        subprocess.run(["docker", "cp", f"{cid}:{results}", str(logs)], check=True)
     finally:
         subprocess.run(["docker", "rm", "-f", cid], stdout=subprocess.DEVNULL)
         task_path.unlink()

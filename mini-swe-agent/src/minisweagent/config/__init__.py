@@ -2,7 +2,7 @@
 
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import yaml
 
@@ -58,7 +58,12 @@ def get_config_from_spec(config_spec: str | Path) -> dict:
     if isinstance(config_spec, str) and "=" in config_spec:
         return _key_value_spec_to_nested_dict(config_spec)
     path = get_config_path(config_spec)
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    # Benchmark working directories are relative to the container root.
+    if path.parent == builtin_config_dir / "benchmarks" and "cwd" in config.get("environment", {}):
+        env = config["environment"]
+        env["cwd"] = str(PurePosixPath("/") / env["cwd"])
+    return config
 
 
 __all__ = ["builtin_config_dir", "get_config_path", "get_config_from_spec", "_key_value_spec_to_nested_dict"]

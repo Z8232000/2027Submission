@@ -80,7 +80,7 @@ class InteractiveAgent(DefaultAgent):
         except LimitsExceeded:
             if not self._stdin_is_interactive():
                 # No terminal to prompt for new limits -- e.g. an unattended
-                # `--yolo` run, or any run with stdin redirected from /dev/null
+                # `--yolo` run, or any run with stdin redirected from the null device
                 # (CI, a sandbox). Stop cleanly so the trajectory is saved with a
                 # LimitsExceeded exit status, instead of crashing on EOFError when
                 # reading input.
@@ -98,7 +98,7 @@ class InteractiveAgent(DefaultAgent):
         """Whether an interactive terminal is available to prompt the user.
 
         Returns False for unattended runs (e.g. `--yolo` in CI, or inside a
-        sandbox with stdin redirected from /dev/null), where calling ``input()``
+        sandbox with stdin redirected from the null device), where calling ``input()``
         would raise ``EOFError`` and crash the run.
         """
         try:
